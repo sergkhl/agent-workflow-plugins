@@ -36,20 +36,21 @@ Format a round like so:
 ➡️ <your recommended answer>
 ```
 
+Word each question so "yes" accepts your recommended answer.
+
 The round is the reply's final handoff: finish the round's fact-finding and explanation first, put
 the list at the end, and yield. Present it in the reply rather than through a question tool: a
 tool's per-call limit would cap the round, and the reply is what the user can always see. Do not
 bury the list under further research, progress updates, or a second round while answers are
-pending. A lookup still in progress is an unsettled prerequisite: hold back only the questions
-downstream of it and ask the rest of the frontier now.
+pending.
 
 Each round of answers reshapes the tree: settled decisions push the frontier outward and unblock
 the questions that depended on them. Retain confirmed choices, recompute the frontier, and ask the
 next round, re-asking an unresolved question with its recommendation. An unanswered question or an
 unaccepted recommendation is not a user decision, and silence is not delegation.
 
-The interview is done when the frontier is empty: every branch of the design tree visited and
-nothing left silently assumed. A tree with no open decision is done at once; say what the evidence
-settled. Summarize unresolved issues honestly. An interview alone does not authorize
-implementation; an existing implementation request remains authoritative without another
-ceremonial confirmation.
+The interview is done when the frontier is empty: every branch of the design tree visited, every
+fact looked up, and nothing left silently assumed. A tree with no open decision is done at once; say
+what the evidence settled. Report unresolved issues honestly only when a fact is blocked by missing
+authority or an unavailable environment. An interview alone does not authorize implementation; an
+existing implementation request remains authoritative without another ceremonial confirmation.

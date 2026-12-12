@@ -20,7 +20,8 @@ plan index, explain the missing convention rather than creating a new workflow i
 ## Find the facts first
 
 Inspect the affected code and relevant evidence before asking anything; a question whose answer
-is in the repository is one you should not ask. Consult `CONTEXT.md` for terms you need, relevant
+is in the repository is one you should not ask. Consult `GLOSSARY.md` (or `GLOSSARY-MAP.md`,
+falling back to an existing `CONTEXT-MAP.md` / `CONTEXT.md`) for terms you need, relevant
 ADRs for constraints, and `docs/plans/README.md` for placement or overlap with existing work. Read
 individual plans only when they affect this task. Production, device, and destructive
 investigations still need their own authority.

@@ -66,7 +66,7 @@ Planning and domain workflows use the repository's adopted files:
 - `docs/plans/README.md` — ordered execution index and a separate hold section.
 - `docs/plans/TODO.md`, `docs/plans/RELEASE.md` — active work and pending delivery/verification.
 - `docs/adr/README.md` — decision index.
-- `CONTEXT.md` — ubiquitous language.
+- `GLOSSARY.md` (or `GLOSSARY-MAP.md`; existing `CONTEXT.md` / `CONTEXT-MAP.md` repos remain recognized) — ubiquitous language.
 
 Owner actions live in the owning task. A repository may explicitly retain a separate blocker file;
 its absence never calls for recreating one. The [lifecycle defaults](skills/plan-lifecycle/references/conventions.md)

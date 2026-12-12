@@ -14,23 +14,31 @@ an implementation request.
 ## Find useful candidates
 
 Start with the user's named area or pain point. When none is named, use recent change history to
-choose likely sources of friction. Consult the relevant domain terms and ADRs and use
-[codebase-design](../codebase-design/SKILL.md) for the design criteria. Keep the project's vocabulary;
-architectural vocabulary should clarify the proposal, not ban familiar words.
+choose likely sources of friction. Consult the repository's domain glossary (`GLOSSARY.md`, or
+`GLOSSARY-MAP.md`, falling back to an existing `CONTEXT-MAP.md` / `CONTEXT.md`) and relevant ADRs,
+and use [codebase-design](../codebase-design/SKILL.md) for the design criteria. Use the domain
+glossary for domain nouns and the exact `codebase-design` vocabulary (`module`, `interface`,
+`implementation`, `depth`, `seam`, `adapter`, `leverage`, `locality`) for architecture; do not
+substitute "component," "service," "API," or "boundary."
 
 Look for complexity spread across callers, interfaces that expose implementation choices, and
-changes or tests that require crossing too many files. Test whether removing a suspected wrapper
-actually removes complexity or merely pushes it to callers. Delegate independent candidate
+changes or tests that require crossing too many files. Test whether removing a suspected shallow
+module actually removes complexity or merely pushes it to callers. Delegate independent candidate
 investigations when it could save time or improve quality, following the
 [delegation guidance](../../references/delegation.md), then compare their evidence in one report.
 
 ## Present the report
 
-Use [HTML-REPORT.md](HTML-REPORT.md) when producing the default self-contained HTML report in the
-OS temporary directory; adapt its example scaffold to the findings and available rendering tools.
-Honor a user-specified format. Each candidate needs affected files, observed friction, proposed
-change, benefits, a useful before/after visual, recommendation strength, and any substantive ADR
-conflict. End with your recommendation. Show the artifact through the host's supported preview.
+Write an HTML report in the OS temporary directory unless the user requests another format or
+location, then open or show it through the host's supported preview and report its path. Choose
+whatever layout, styling, and diagramming tools best communicate the findings.
+
+Include a header identifying the repository, reviewed scope, and date. Give each candidate an
+anchor and cover affected files, observed friction, proposed change, benefits framed in
+`codebase-design` terms (locality, leverage, test surface), a before/after visual, recommendation
+strength, and any substantive ADR conflict. End with a top recommendation linking to its candidate
+anchor and naming any decision that must be settled before detailed design or implementation. Check
+the rendered artifact for clipped text or broken visuals before handing it over.
 
 Let the user select a candidate before detailed interface design. If the request already selects
 one, proceed with it instead of asking again.

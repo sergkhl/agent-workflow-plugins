@@ -4,18 +4,17 @@ Design **deep modules**: a lot of behaviour behind a small interface, placed at 
 
 ## Glossary
 
-Use these definitions to distinguish the design concepts. Keep the repository's vocabulary for
-concrete objects; a service, API, or boundary may illustrate a concept without being its synonym.
+Use these terms exactly: don't substitute "component," "service," "API," or "boundary." Consistent language is the whole point.
 
-**Module**: anything with an interface and an implementation, such as a function, class, package, service, or tier-spanning slice.
+**Module**: anything with an interface and an implementation, such as a function, class, package, or tier-spanning slice. _Avoid_: unit, component, service.
 
-**Interface**: everything a caller must know to use the module correctly: the type signature, invariants, ordering constraints, error modes, required configuration, and performance characteristics. An API or type signature can express part of that contract.
+**Interface**: everything a caller must know to use the module correctly: the type signature, invariants, ordering constraints, error modes, required configuration, and performance characteristics. _Avoid_: API, signature (too narrow; they refer only to the type-level surface).
 
 **Implementation**: what's inside a module, its body of code. Distinct from **Adapter**: a thing can be a small adapter with a large implementation (a Postgres repo) or a large adapter with a small implementation (an in-memory fake). Reach for "adapter" when the seam is the topic; "implementation" otherwise.
 
 **Depth**: leverage at the interface. The amount of behaviour a caller (or test) can exercise per unit of interface they have to learn. A module is **deep** when a large amount of behaviour sits behind a small interface, **shallow** when the interface is nearly as complex as the implementation.
 
-**Seam** _(Michael Feathers)_: a place where you can alter behaviour without editing in that place; the *location* at which a module's interface lives. Where to put the seam is its own design decision, distinct from what goes behind it.
+**Seam** _(Michael Feathers)_: a place where you can alter behaviour without editing in that place; the *location* at which a module's interface lives. Where to put the seam is its own design decision, distinct from what goes behind it. _Avoid_: boundary (overloaded with DDD's bounded context).
 
 **Adapter**: a concrete thing that satisfies an interface at a seam. Describes *role* (what slot it fills), not substance (what's inside).
 
@@ -56,13 +55,13 @@ Judge the design by cohesion and what its callers need to know. Useful questions
 ## Principles
 
 - **Evaluate depth at the caller-facing interface.** Internal functions and seams can keep implementation responsibilities cohesive and support focused tests.
-- **Evaluate what a wrapper owns.** Consider where its behaviour and complexity would move if it were removed. Keep boundaries that provide useful isolation or reduce caller knowledge.
-- **Choose a useful test surface.** Test caller-visible behaviour through the module's contract. Focused internal tests can cover distinct invariants or failure modes.
+- **Evaluate what a module owns (the deletion test).** Consider where its behaviour and complexity would move if it were removed. Keep modules and seams that provide useful isolation or reduce caller knowledge.
+- **Choose a useful test surface.** Test caller-visible behaviour through the module's interface. Focused internal tests can cover distinct invariants or failure modes.
 - **Justify seams by their purpose.** Actual variation, dependency isolation, and useful test substitution can justify a seam. Weigh those benefits against the extra indirection.
 
 ## Designing for testability
 
-Use the design's responsibilities to choose testable boundaries:
+Use the design's responsibilities to choose testable seams:
 
 - Inject dependencies where substitution or isolation helps exercise meaningful behaviour.
 - Separate pure decisions from necessary side effects. Make I/O and state changes explicit in the
@@ -77,3 +76,9 @@ Use the design's responsibilities to choose testable boundaries:
 - A **Seam** is where a **Module**'s **Interface** lives.
 - An **Adapter** sits at a **Seam** and satisfies the **Interface**.
 - **Depth** produces **Leverage** for callers and **Locality** for maintainers.
+
+## Rejected framings
+
+- **Depth as ratio of implementation-lines to interface-lines** (Ousterhout): rewards padding the implementation. Use depth-as-leverage instead.
+- **"Interface" as a type-level `interface` keyword or a class's public methods**: too narrow; interface here includes every fact a caller must know.
+- **"Boundary"**: overloaded with DDD's bounded context. Say **seam** or **interface**.

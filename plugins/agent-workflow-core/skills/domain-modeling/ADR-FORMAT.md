@@ -20,9 +20,15 @@ An ADR can be a single paragraph that makes the decision and its reasoning clear
 
 Include these when they help a future reader assess the decision:
 
-- **Status** frontmatter (`proposed | accepted | deprecated | superseded by ADR-NNNN`): useful when decisions are revisited
-- **Considered Options**: only when the rejected alternatives are worth remembering
+- **Considered Options**: only when rejected alternatives are worth remembering, along with the constraint or assumption that ruled them out
 - **Consequences**: only when non-obvious downstream effects need to be called out
+
+## When a decision changes
+
+The code says _what_ the app does, and stays the source of truth for it. An ADR adds _why_. When
+the code moves on from an ADR, delete the obsolete ADR directly (no prior commit required) and
+write a new ADR only if the new decision clears the bar below. Also delete any ADR that fails
+that bar.
 
 ## Numbering
 

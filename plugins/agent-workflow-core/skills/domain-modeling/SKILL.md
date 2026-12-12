@@ -14,11 +14,12 @@ The coordinating agent reconciles terminology across contexts and owns the final
 synthesis, including shared numbering.
 
 Use the repository's established vocabulary and record settled meanings in the owning context.
-`CONTEXT.md` owns domain vocabulary; ADRs own consequential implementation decisions and reasoning.
-Create files lazily when a resolved term or qualifying decision needs a recorded home.
+`GLOSSARY.md` (or an existing `CONTEXT.md`) owns domain vocabulary; ADRs own consequential
+implementation decisions and reasoning. Create files lazily when a resolved term or qualifying
+decision needs a recorded home.
 
 - For glossary ownership, single- or multi-context layout, and term format, read
-  [CONTEXT-FORMAT.md](CONTEXT-FORMAT.md).
+  [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md).
 - For decisions worth recording, their ownership, numbering, and content, read
   [ADR-FORMAT.md](ADR-FORMAT.md).
 

@@ -1,17 +1,18 @@
 # Deepening
 
 Assess a cluster of modules through its responsibilities, callers, and dependencies. Use the
-[design principles](references/design-principles.md) to evaluate the proposed boundary.
+[design principles](references/design-principles.md) to evaluate the proposed seam.
 
 ## Dependency categories
 
-Dependency placement helps identify useful boundaries and appropriate verification. These categories
+Dependency placement helps identify useful seams and appropriate verification. These categories
 guide the assessment alongside cohesion and caller complexity.
 
 ### 1. In-process
 
 Pure computation and in-memory state can share a module when their responsibilities are cohesive
-and the combined interface simplifies callers. Test the resulting behaviour at a useful boundary.
+and the combined interface simplifies callers. Test the resulting behaviour through the module's
+interface.
 
 ### 2. Local-substitutable
 
@@ -40,6 +41,6 @@ can exercise local decisions; provider contract evidence supports claims about i
 
 - Compare existing and replacement tests by the behaviour and failure modes they cover.
 - Retain focused tests that cover distinct behaviour or invariants, including useful internal tests.
-- Retire redundant tests once equivalent coverage exists at the appropriate boundary.
+- Retire redundant tests once equivalent coverage exists at the appropriate interface.
 - Assert caller-visible outcomes through the module's contract; give internal checks a concrete
   invariant or failure mode to verify.
