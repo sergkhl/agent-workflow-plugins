@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "agent-workflow-core",
   "displayName": "Agent Workflow Core",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "A plan-driven agent workflow: grill a design into a plan, drain a plan index to completion, and keep the documentation set honest. Harness-neutral and project-neutral.",
   "suggestedPrompts": [
     "Use /grilling to stress-test this design.",

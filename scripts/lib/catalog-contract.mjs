@@ -386,6 +386,33 @@ export const RELEASE_INVENTORY = {
       'worklog',
     ],
   },
+  // 0.9.0 adds proactive subagent delegation, syncs upstream GLOSSARY.md/grilling updates, and
+  // ships native Antigravity plugin support; skill inventory and gates are unchanged.
+  '0.9.0': {
+    skills: [
+      'codebase-design',
+      'docs-hygiene',
+      'domain-modeling',
+      'drain-plans',
+      'grill-with-docs',
+      'grilling',
+      'improve-codebase-architecture',
+      'plan-from-tasks',
+      'plan-lifecycle',
+      'research',
+      'wait-what',
+      'worklog',
+    ],
+    explicitOnly: [
+      'docs-hygiene',
+      'drain-plans',
+      'grill-with-docs',
+      'improve-codebase-architecture',
+      'plan-from-tasks',
+      'wait-what',
+      'worklog',
+    ],
+  },
 }
 
 export function readJson(path) {
