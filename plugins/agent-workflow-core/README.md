@@ -81,9 +81,10 @@ directories, whether directly installed or exposed through a setup-owned catalog
 
 Use the catalog's
 [repository installer](https://github.com/sergkhl/agent-workflow-plugins/blob/main/scripts/install-repository.mjs) for a pinned team-repository
-installation or, with `--global`, for pinned personal Claude Code skills. The catalog
-[README](https://github.com/sergkhl/agent-workflow-plugins) also covers marketplace installs.
-Do not enable two copies in the same working context.
+installation or, with `--global`, for a pinned personal snapshot shared by Claude Code and
+Antigravity. Antigravity users can also install the plugin directly with `agy plugin install`. The
+catalog [README](https://github.com/sergkhl/agent-workflow-plugins) covers marketplace installs and
+multi-harness release syncing. Do not enable two copies in the same working context.
 
 Repository installation is an explicit operation managed by the installer.
 

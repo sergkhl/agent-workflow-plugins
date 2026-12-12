@@ -1,0 +1,26 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agent-workflow-core",
+  "displayName": "Agent Workflow Core",
+  "version": "0.8.1",
+  "description": "A plan-driven agent workflow: grill a design into a plan, drain a plan index to completion, and keep the documentation set honest. Harness-neutral and project-neutral.",
+  "suggestedPrompts": [
+    "Use /grilling to stress-test this design.",
+    "Use /plan-from-tasks to turn these tasks into an implementation plan.",
+    "Use /drain-plans to execute the current plan index."
+  ],
+  "author": {
+    "name": "sergkhl",
+    "url": "https://github.com/sergkhl"
+  },
+  "homepage": "https://github.com/sergkhl/agent-workflow-plugins/tree/main/plugins/agent-workflow-core",
+  "repository": "https://github.com/sergkhl/agent-workflow-plugins",
+  "keywords": [
+    "planning",
+    "adr",
+    "documentation",
+    "grilling",
+    "workflow",
+    "domain-modeling"
+  ]
+}

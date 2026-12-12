@@ -498,6 +498,7 @@ export function validateCatalog(catalogRoot, { pluginId = PLUGIN_ID, releaseTag 
   const skillsRoot = resolve(pluginRoot, 'skills')
   const codexManifestPath = resolve(pluginRoot, '.codex-plugin', 'plugin.json')
   const claudeManifestPath = resolve(pluginRoot, '.claude-plugin', 'plugin.json')
+  const antigravityManifestPath = resolve(pluginRoot, '.antigravity-plugin', 'plugin.json')
   for (const required of [
     codexManifestPath,
     claudeManifestPath,
@@ -512,8 +513,25 @@ export function validateCatalog(catalogRoot, { pluginId = PLUGIN_ID, releaseTag 
 
   const codex = readJson(codexManifestPath)
   const claude = readJson(claudeManifestPath)
+  const antigravity = existsSync(antigravityManifestPath) ? readJson(antigravityManifestPath) : null
   for (const field of ['name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords']) {
     assertDeepEqual(codex[field], claude[field], `Plugin manifests disagree on ${field}`)
+  }
+  // Releases through 0.8.1 ship only Claude and Codex manifests; validate Antigravity when present,
+  // while plugin-contract.test.mjs requires it in the current catalog.
+  if (antigravity) {
+    for (const field of ['name', 'version', 'description', 'author', 'homepage', 'repository', 'keywords']) {
+      assertDeepEqual(antigravity[field], codex[field], `Antigravity manifest disagrees on ${field}`)
+    }
+    assert(typeof antigravity.displayName === 'string' && antigravity.displayName.length > 0,
+      'Antigravity manifest displayName is required')
+    assert(
+      Array.isArray(antigravity.suggestedPrompts)
+        && antigravity.suggestedPrompts.length > 0
+        && antigravity.suggestedPrompts.length <= 3
+        && antigravity.suggestedPrompts.every((prompt) => typeof prompt === 'string' && prompt.trim().length > 0),
+      'Antigravity manifest suggestedPrompts must contain 1 to 3 non-empty prompts',
+    )
   }
   assert(codex.name === pluginId, `Codex manifest name must be ${pluginId}`)
   assert(codex.repository === CATALOG_REPOSITORY_URL, 'Plugin repository metadata is not canonical')
@@ -574,6 +592,15 @@ export function validateCatalog(catalogRoot, { pluginId = PLUGIN_ID, releaseTag 
     }
   }
 
+  if (antigravity) {
+    for (const prompt of antigravity.suggestedPrompts) {
+      const references = [...prompt.matchAll(/(?:^|\s)\/([a-z0-9-]+)/g)].map((match) => match[1])
+      for (const name of references) {
+        assert(skillDirectories.includes(name), `Antigravity starter prompt names an unknown skill: ${name}`)
+      }
+    }
+  }
+
   const codexMarketplace = readJson(resolve(root, '.agents', 'plugins', 'marketplace.json'))
   const claudeMarketplace = readJson(resolve(root, '.claude-plugin', 'marketplace.json'))
   for (const marketplace of [codexMarketplace, claudeMarketplace]) {
@@ -613,8 +640,10 @@ export function validateCatalog(catalogRoot, { pluginId = PLUGIN_ID, releaseTag 
     skillsRoot,
     codex,
     claude,
+    antigravity,
     version: codex.version,
     skills: skillDirectories,
+    explicitOnly: gated.sort(),
     digest: computeContentDigest(pluginRoot),
   }
 }

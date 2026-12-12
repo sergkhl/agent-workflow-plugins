@@ -153,6 +153,35 @@ test('Claude manifests carry only fields Claude Code recognizes, so strict valid
   }
 })
 
+test('Antigravity manifest exists and carries only fields Antigravity recognizes', () => {
+  const pluginPath = `plugins/${PLUGIN_ID}/.antigravity-plugin/plugin.json`
+  const fullPath = resolve(repositoryRoot, pluginPath)
+  assert.ok(existsSync(fullPath), `Missing Antigravity plugin manifest: ${pluginPath}`)
+  const antigravity = JSON.parse(readFileSync(fullPath, 'utf8'))
+  const allowed = [
+    '$schema',
+    'author',
+    'description',
+    'disabled',
+    'displayName',
+    'homepage',
+    'keywords',
+    'logo',
+    'name',
+    'repository',
+    'suggestedPrompts',
+    'version',
+  ]
+  for (const key of Object.keys(antigravity)) {
+    assert.ok(allowed.includes(key),
+      `${pluginPath} field "${key}" is outside the Antigravity allowlist`)
+  }
+  const codex = JSON.parse(readFileSync(resolve(pluginRoot, '.codex-plugin', 'plugin.json'), 'utf8'))
+  for (const field of ['name', 'version', 'description', 'author', 'homepage', 'repository', 'keywords']) {
+    assert.deepEqual(antigravity[field], codex[field], `${pluginPath} disagrees with Codex on ${field}`)
+  }
+})
+
 test('the plugin carries its own MIT license and complete upstream notice', () => {
   const license = readFileSync(resolve(pluginRoot, 'LICENSE'), 'utf8')
   const notices = readFileSync(resolve(pluginRoot, 'THIRD_PARTY_NOTICES.md'), 'utf8')

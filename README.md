@@ -124,8 +124,22 @@ Start a new Claude Code session afterwards to load the skills.
   requirements are the same as in repository mode.
 - Leave `CLAUDE_CONFIG_DIR` unset or pointing at `~/.claude`; Claude Code reads personal skills
   from that directory.
-- `--global` cannot be combined with `--catalog-root`. Global mode is Claude-only; Codex users
-  install the marketplace plugin.
+- `--global` cannot be combined with `--catalog-root`. Codex users install the marketplace plugin.
+- **Antigravity users** can share the exact same pinned global snapshot by registering
+  `~/.agents/plugins` in `~/.gemini/config/plugins.json`:
+
+```json
+{
+  "entries": [
+    { "path": "~/.agents/plugins" }
+  ]
+}
+```
+
+  Antigravity loads `agent-workflow-core` natively via `.antigravity-plugin/plugin.json`, and
+  workspace `.agents/skills/` still takes priority inside this catalog and in vendored consumer
+  repositories. Antigravity-only users without `~/.claude` can install directly with
+  `agy plugin install ./plugins/agent-workflow-core`.
 
 ### Marketplace installation
 
@@ -153,6 +167,33 @@ claude plugin update agent-workflow-core@agent-workflow
 
 These commands do **not** create `.agents/skills` or `.claude/skills` in the current repository.
 Plugin installation and repository skill discovery are separate mechanisms.
+
+## Releasing and syncing all harnesses
+
+Cut a new release, push its immutable tag, and synchronize every detected local harness (Claude
+Code global or marketplace, Antigravity shared snapshot or standalone plugin, and Codex
+marketplace) in one command:
+
+```bash
+# Dry-run preflight (read-only)
+npm run release -- minor --summary "short headline"
+
+# Cut the release, validate, commit, tag, push to origin, and sync all local harnesses
+npm run release -- minor --summary "short headline" --apply
+```
+
+The release command updates the Claude, Codex, and Antigravity plugin manifests, `README.md`, and
+`RELEASE_INVENTORY` in `scripts/lib/catalog-contract.mjs`, runs `npm test`, `git diff --check`,
+`claude plugin validate --strict`, and `agy plugin validate --strict`, commits and tags
+`agent-workflow-core--v<version>`, pushes to `origin`, and invokes `scripts/sync-harnesses.mjs`.
+If any validation step fails, all file edits are rolled back automatically.
+
+You can also check or sync local harnesses independently at any time:
+
+```bash
+npm run sync-harnesses -- --check
+npm run sync-harnesses -- --apply
+```
 
 ## Do not combine the modes
 
@@ -186,7 +227,8 @@ working tree.
 - Category: `Developer Tools`
 
 The Claude marketplace and plugin manifests carry only fields that Claude Code recognizes, so
-`claude plugin validate . --strict` passes; Codex-only metadata stays in the Codex manifests.
+`claude plugin validate . --strict` passes; Codex-only metadata stays in the Codex manifests, and
+`.antigravity-plugin/plugin.json` passes `agy plugin validate plugins/agent-workflow-core --strict`.
 
 Run all catalog and installer tests with:
 

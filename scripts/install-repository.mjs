@@ -448,9 +448,11 @@ export function defaultSymlinkProbe(root, createSymlink = symlinkSync) {
 }
 
 function pluginManifestsAt(vendor) {
+  const antigravityPath = resolve(vendor, '.antigravity-plugin', 'plugin.json')
   return {
     codex: readJson(resolve(vendor, '.codex-plugin', 'plugin.json')),
     claude: readJson(resolve(vendor, '.claude-plugin', 'plugin.json')),
+    antigravity: existsSync(antigravityPath) ? readJson(antigravityPath) : null,
   }
 }
 
@@ -471,7 +473,7 @@ function verifyInstallation(paths, pluginId) {
     `Vendored plugin has local modifications: ${actualDigest} does not match ${lock.contentDigest}`)
 
   const manifests = pluginManifestsAt(paths.vendor)
-  for (const manifest of [manifests.codex, manifests.claude]) {
+  for (const manifest of [manifests.codex, manifests.claude, manifests.antigravity].filter(Boolean)) {
     assert(manifest.name === pluginId, `Vendored manifest name must be ${pluginId}`)
     assert(manifest.version === lock.pluginVersion,
       `Vendored manifest version ${manifest.version} does not match lock ${lock.pluginVersion}`)

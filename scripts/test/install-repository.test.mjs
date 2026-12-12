@@ -97,15 +97,19 @@ function makeUpgradeCatalog() {
   const plugin = resolve(root, 'plugins', PLUGIN_ID)
   const codexPath = resolve(plugin, '.codex-plugin', 'plugin.json')
   const claudePath = resolve(plugin, '.claude-plugin', 'plugin.json')
+  const antigravityPath = resolve(plugin, '.antigravity-plugin', 'plugin.json')
   const codex = JSON.parse(readFileSync(codexPath, 'utf8'))
   const claude = JSON.parse(readFileSync(claudePath, 'utf8'))
+  const antigravity = JSON.parse(readFileSync(antigravityPath, 'utf8'))
   codex.version = UPGRADE_VERSION
   claude.version = UPGRADE_VERSION
+  antigravity.version = UPGRADE_VERSION
   claude.skills = claude.skills
     .filter((entry) => entry !== './skills/wait-what')
     .concat('./skills/future-skill')
   writeJson(codexPath, codex)
   writeJson(claudePath, claude)
+  writeJson(antigravityPath, antigravity)
 
   rmSync(resolve(plugin, 'skills', 'wait-what'), { recursive: true })
   mkdirSync(resolve(plugin, 'skills', 'future-skill'))
@@ -835,4 +839,12 @@ test('the running installer still validates older catalogs whose Claude marketpl
   delete codex.interface
   writeJson(codexPath, codex)
   assert.throws(() => validateCatalog(legacy), /Codex marketplace display name/)
+})
+
+test('the running installer still validates older catalogs without an Antigravity manifest', () => {
+  const legacy = resolve(scratchRoot, 'legacy-antigravity-catalog')
+  copyWorkingCatalog(legacy)
+  rmSync(resolve(legacy, 'plugins', PLUGIN_ID, '.antigravity-plugin'), { recursive: true, force: true })
+  const snapshot = validateCatalog(legacy)
+  assert.equal(snapshot.antigravity, null)
 })
