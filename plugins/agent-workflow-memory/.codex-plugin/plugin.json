@@ -1,0 +1,37 @@
+{
+  "name": "agent-workflow-memory",
+  "version": "0.1.0",
+  "description": "Engine-agnostic skills for progressive cross-session memory recall, bi-temporal capture, and advisory cross-repo drift checks over MCP.",
+  "author": {
+    "name": "sergkhl",
+    "url": "https://github.com/sergkhl"
+  },
+  "homepage": "https://github.com/sergkhl/agent-workflow-plugins/tree/main/plugins/agent-workflow-memory",
+  "repository": "https://github.com/sergkhl/agent-workflow-plugins",
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "mcp",
+    "knowledge-graph",
+    "bitemporal",
+    "workflow"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Agent Workflow Memory",
+    "shortDescription": "Progressive MCP memory recall, bi-temporal capture, and drift checks",
+    "longDescription": "Three engine-agnostic skills for progressive 3-layer memory retrieval, curated bi-temporal writes and tombstones, and explicit advisory cross-repo drift inspection.",
+    "developerName": "sergkhl",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/sergkhl/agent-workflow-plugins",
+    "defaultPrompt": [
+      "Recall prior architecture decisions and constraints for this repository.",
+      "Record a durable invariant or Don't claim guardrail in shared memory.",
+      "Use $memory-drift to review open cross-repo drift alerts."
+    ]
+  }
+}

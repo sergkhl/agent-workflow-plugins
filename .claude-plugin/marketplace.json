@@ -18,6 +18,19 @@
         "grilling",
         "workflow"
       ]
+    },
+    {
+      "name": "agent-workflow-memory",
+      "source": "./plugins/agent-workflow-memory",
+      "description": "Engine-agnostic skills for progressive cross-session memory recall, bi-temporal capture, and advisory cross-repo drift checks over MCP.",
+      "category": "Developer Tools",
+      "keywords": [
+        "memory",
+        "mcp",
+        "knowledge-graph",
+        "bitemporal",
+        "workflow"
+      ]
     }
   ]
 }

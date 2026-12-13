@@ -1,0 +1,25 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agent-workflow-memory",
+  "displayName": "Agent Workflow Memory",
+  "version": "0.1.0",
+  "description": "Engine-agnostic skills for progressive cross-session memory recall, bi-temporal capture, and advisory cross-repo drift checks over MCP.",
+  "suggestedPrompts": [
+    "Use /memory-recall to check prior decisions for this scope.",
+    "Use /memory-capture to record a durable invariant.",
+    "Use /memory-drift to inspect open cross-repo drift alerts."
+  ],
+  "author": {
+    "name": "sergkhl",
+    "url": "https://github.com/sergkhl"
+  },
+  "homepage": "https://github.com/sergkhl/agent-workflow-plugins/tree/main/plugins/agent-workflow-memory",
+  "repository": "https://github.com/sergkhl/agent-workflow-plugins",
+  "keywords": [
+    "memory",
+    "mcp",
+    "knowledge-graph",
+    "bitemporal",
+    "workflow"
+  ]
+}

@@ -71,6 +71,8 @@ unresolved decisions in the owning task: a plan, an active TODO entry, or a held
 - Link current inventories to their authoritative command or definition.
 - Keep operational summaries focused on current measurements and invariants. Retain historical
   evidence according to its owning workflow's purpose and retention rules.
+- Never commit machine-specific facts (absolute home paths, local tool revisions, device UDIDs)
+  into shared tracked docs; write discovery commands instead.
 
 ## Output
 

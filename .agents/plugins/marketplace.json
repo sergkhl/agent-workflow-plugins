@@ -20,6 +20,19 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Developer Tools"
+    },
+    {
+      "name": "agent-workflow-memory",
+      "source": {
+        "source": "local",
+        "path": "./plugins/agent-workflow-memory"
+      },
+      "description": "Engine-agnostic skills for progressive cross-session memory recall, bi-temporal capture, and advisory cross-repo drift checks over MCP.",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
     }
   ]
 }

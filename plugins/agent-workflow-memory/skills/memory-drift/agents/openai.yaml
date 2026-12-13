@@ -1,0 +1,6 @@
+interface:
+  display_name: "Memory Drift"
+  short_description: "Inspect open advisory cross-repo drift alerts"
+  default_prompt: "Use $memory-drift to inspect open advisory cross-repo drift alerts."
+policy:
+  allow_implicit_invocation: false

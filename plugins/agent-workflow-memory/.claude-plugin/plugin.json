@@ -1,0 +1,24 @@
+{
+  "name": "agent-workflow-memory",
+  "version": "0.1.0",
+  "description": "Engine-agnostic skills for progressive cross-session memory recall, bi-temporal capture, and advisory cross-repo drift checks over MCP.",
+  "author": {
+    "name": "sergkhl",
+    "url": "https://github.com/sergkhl"
+  },
+  "homepage": "https://github.com/sergkhl/agent-workflow-plugins/tree/main/plugins/agent-workflow-memory",
+  "repository": "https://github.com/sergkhl/agent-workflow-plugins",
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "mcp",
+    "knowledge-graph",
+    "bitemporal",
+    "workflow"
+  ],
+  "skills": [
+    "./skills/memory-recall",
+    "./skills/memory-capture",
+    "./skills/memory-drift"
+  ]
+}

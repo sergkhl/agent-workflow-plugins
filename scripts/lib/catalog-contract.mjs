@@ -632,20 +632,29 @@ export function validateCatalog(catalogRoot, { pluginId = PLUGIN_ID, releaseTag 
   const claudeMarketplace = readJson(resolve(root, '.claude-plugin', 'marketplace.json'))
   for (const marketplace of [codexMarketplace, claudeMarketplace]) {
     assert(marketplace.name === MARKETPLACE_ID, `Marketplace name must be ${MARKETPLACE_ID}`)
-    assert(Array.isArray(marketplace.plugins) && marketplace.plugins.length === 1,
-      'Each marketplace must expose exactly one initial plugin')
-    const entry = marketplace.plugins[0]
-    assert(entry.name === pluginId, `Marketplace plugin must be ${pluginId}`)
+    assert(Array.isArray(marketplace.plugins) && marketplace.plugins.length >= 1,
+      'Each marketplace must expose at least one plugin')
+    const names = new Set()
+    for (const item of marketplace.plugins) {
+      assert(typeof item.name === 'string' && item.name.length > 0, 'Marketplace plugin name is required')
+      assert(!names.has(item.name), `Duplicate marketplace plugin entry: ${item.name}`)
+      names.add(item.name)
+      assert(resolveMarketplaceSource(root, item) === resolve(root, 'plugins', item.name),
+        `Marketplace source must resolve to ./plugins/${item.name}`)
+      assert(item.category === 'Developer Tools', 'Marketplace category must be Developer Tools')
+    }
+    const entry = marketplace.plugins.find((item) => item.name === pluginId)
+    assert(entry, `Marketplace must expose plugin ${pluginId}`)
     assert(resolveMarketplaceSource(root, entry) === pluginRoot,
       `Marketplace source must resolve to ./plugins/${pluginId}`)
-    assert(entry.category === 'Developer Tools', 'Marketplace category must be Developer Tools')
   }
   // Display name and policies are Codex marketplace metadata. Releases through 0.7.1 also carry
   // them in the Claude marketplace, so they are neither required nor rejected there; the catalog's
   // own contract test keeps the current Claude marketplace strict.
   assert(codexMarketplace.interface?.displayName === MARKETPLACE_DISPLAY_NAME,
     `Codex marketplace display name must be ${MARKETPLACE_DISPLAY_NAME}`)
-  const codexEntry = codexMarketplace.plugins[0]
+  const codexEntry = codexMarketplace.plugins.find((item) => item.name === pluginId)
+  assert(codexEntry, `Codex marketplace missing plugin ${pluginId}`)
   assert(codexEntry.policy?.installation === 'AVAILABLE', 'Codex marketplace installation policy must be AVAILABLE')
   assert(codexEntry.policy?.authentication === 'ON_INSTALL',
     'Codex marketplace authentication policy must be ON_INSTALL')

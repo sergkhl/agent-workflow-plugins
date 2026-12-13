@@ -47,7 +47,11 @@ pending.
 Each round of answers reshapes the tree: settled decisions push the frontier outward and unblock
 the questions that depended on them. Retain confirmed choices, recompute the frontier, and ask the
 next round, re-asking an unresolved question with its recommendation. An unanswered question or an
-unaccepted recommendation is not a user decision, and silence is not delegation.
+unaccepted recommendation is not a user decision, and silence is not delegation. If the user writes
+"take the rest" or "accept recommended", apply it strictly to the unanswered questions in the
+current round only and read back the accepted picks explicitly. Evaluate user proposals honestly
+(weigh trade-offs and push back with evidence when a stronger option exists) rather than agreeing
+by default.
 
 The interview is done when the frontier is empty: every branch of the design tree visited, every
 fact looked up, and nothing left silently assumed. A tree with no open decision is done at once; say

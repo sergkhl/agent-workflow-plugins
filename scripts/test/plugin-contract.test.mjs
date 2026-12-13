@@ -122,7 +122,7 @@ test('portable skill content contains no application, machine, or secret identif
     /\b[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}\b/i,
   ]
 
-  for (const path of walk(pluginSkills)) {
+  for (const path of walk(resolve(repositoryRoot, 'plugins'))) {
     const text = readFileSync(path, 'utf8')
     for (const pattern of forbidden) {
       const match = pattern.exec(text)
@@ -201,4 +201,42 @@ test('the plugin has no implicit repository-mutation hook', () => {
   assert.equal(existsSync(resolve(pluginRoot, 'hooks')), false)
   const codex = JSON.parse(readFileSync(resolve(pluginRoot, '.codex-plugin', 'plugin.json'), 'utf8'))
   assert.equal(codex.hooks, undefined)
+})
+
+test('agent-workflow-memory plugin satisfies strict Claude, Codex, Antigravity, gate, and hygiene contracts', () => {
+  const memoryRoot = resolve(repositoryRoot, 'plugins', 'agent-workflow-memory')
+  const claude = JSON.parse(readFileSync(resolve(memoryRoot, '.claude-plugin', 'plugin.json'), 'utf8'))
+  const codex = JSON.parse(readFileSync(resolve(memoryRoot, '.codex-plugin', 'plugin.json'), 'utf8'))
+  const antigravity = JSON.parse(readFileSync(resolve(memoryRoot, '.antigravity-plugin', 'plugin.json'), 'utf8'))
+
+  for (const field of ['name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords']) {
+    assert.deepEqual(codex[field], claude[field], `agent-workflow-memory manifests disagree on ${field}`)
+  }
+  for (const field of ['name', 'version', 'description', 'author', 'homepage', 'repository', 'keywords']) {
+    assert.deepEqual(antigravity[field], codex[field], `agent-workflow-memory Antigravity disagrees with Codex on ${field}`)
+  }
+
+  const claudeAllowed = ['author', 'description', 'homepage', 'keywords', 'license', 'name', 'repository', 'skills', 'version']
+  for (const key of Object.keys(claude)) {
+    assert.ok(claudeAllowed.includes(key), `agent-workflow-memory Claude manifest has disallowed key "${key}"`)
+  }
+  assert.equal(existsSync(resolve(memoryRoot, 'hooks')), false)
+  assert.equal(codex.hooks, undefined)
+
+  const skillsDir = resolve(memoryRoot, 'skills')
+  const skillNames = readdirSync(skillsDir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort()
+  assert.deepEqual(skillNames, ['memory-capture', 'memory-drift', 'memory-recall'])
+
+  for (const name of skillNames) {
+    const dir = resolve(skillsDir, name)
+    const fm = parseFrontmatter(dir)
+    assert.equal(fm.name, name)
+    const claudeGate = fm['disable-model-invocation'] === 'true'
+    const policy = readAgentPolicy(dir)
+    const codexGate = policy?.allowImplicitInvocation === false
+    assert.equal(claudeGate, codexGate, `agent-workflow-memory/${name}: invocation gates disagree`)
+  }
 })
