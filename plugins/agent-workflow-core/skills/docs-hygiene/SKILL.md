@@ -50,6 +50,21 @@ The usual ownership split: ADRs own durable policy and reasoning; repository ins
 maintained runbooks own operational mechanics; source types and migrations own implemented
 interfaces and persisted shapes; plans own design and acceptance. Link rather than restating.
 
+## Decoupling overgrown documents
+
+When a single canonical Markdown document grows large or accumulates multiple loosely coupled
+topics (for example, exceeding ~150 to 200 lines or a section exceeding ~3,500 characters):
+
+- Split it into a concise top-level hub document that holds only shared invariants and links to
+  focused topic sub-documents (for example, `docs/<topic>/*.md`).
+- Assign every rule, threshold, or table to **exactly one** sub-document; replace repeated
+  restatements in sibling docs or skills with direct links so future edits never drift.
+- Update entry-point instructions, skill references, and any documentation-indexing allowlists
+  (such as memory or search path allowlists) so downstream readers and indexers follow the split
+  automatically.
+- Keep each sub-document scoped with clean `##` / `###` headings and concise current truth rather
+  than accumulating dated change logs (Git holds history).
+
 ## Current value
 
 Every retained architectural element and documentation section must be traceable to at least one of:
