@@ -28,7 +28,6 @@ import {
 import { installRepository, verifyGlobalInstallation } from './install-repository.mjs'
 
 const DEFAULT_CATALOG_ROOT = resolve(import.meta.dirname, '..')
-const SHARED_PLUGINS_ENTRY = '~/.agents/plugins'
 
 const usage = `Usage:
   node scripts/sync-harnesses.mjs [--ref <tag>] [--source <catalog> | --remote] [--plugin agent-workflow-core] [--check | --apply]
@@ -422,8 +421,15 @@ function syncAntigravity({ homeRoot, target, mode, env, runCommand, sharedUpdate
 
   const pluginsConfig = existsSync(pluginsJsonPath) ? readJson(pluginsJsonPath) : null
   const pluginEntries = Array.isArray(pluginsConfig?.entries) ? pluginsConfig.entries : []
-  const hasSharedPluginsEntry = pluginEntries.some((entry) =>
-    sameResolvedPath(expandHomePath(entry?.path, homeRoot), sharedPluginsDir))
+  const isSharedPluginsEntry = (entry) =>
+    typeof entry?.path === 'string'
+    && sameResolvedPath(expandHomePath(entry.path, homeRoot), sharedPluginsDir)
+  // Antigravity's plugins.json loader rejects ~/... as non-absolute, so only real absolute paths work.
+  const isAbsoluteSharedPluginsEntry = (entry) => isSharedPluginsEntry(entry) && isAbsolute(entry.path)
+  const isNonAbsoluteSharedPluginsEntry = (entry) => isSharedPluginsEntry(entry) && !isAbsolute(entry.path)
+  const hasAbsoluteSharedPluginsEntry = pluginEntries.some(isAbsoluteSharedPluginsEntry)
+  const hasNonAbsoluteSharedPluginsEntry = pluginEntries.some(isNonAbsoluteSharedPluginsEntry)
+  const hasAnySharedPluginsEntry = hasAbsoluteSharedPluginsEntry || hasNonAbsoluteSharedPluginsEntry
 
   const skillsConfig = existsSync(skillsJsonPath) ? readJson(skillsJsonPath) : null
   const skillEntries = Array.isArray(skillsConfig?.entries) ? skillsConfig.entries : []
@@ -435,7 +441,7 @@ function syncAntigravity({ homeRoot, target, mode, env, runCommand, sharedUpdate
     && existsSync(standalonePath)
     && sameResolvedPath(standalonePath, sharedVendorDir)
 
-  if (standaloneType === 'directory' && hasSharedPluginsEntry) {
+  if (standaloneType === 'directory' && hasAnySharedPluginsEntry) {
     return {
       harness: 'antigravity',
       detected: true,
@@ -530,7 +536,7 @@ function syncAntigravity({ homeRoot, target, mode, env, runCommand, sharedUpdate
   }
 
   // Mode 2: Shared pinned global snapshot (~/.agents/plugins/agent-workflow-core via plugins.json or symlink).
-  if (existsSync(sharedLockPath) || hasSharedPluginsEntry || standaloneLinksShared || legacySkillEntries.length > 0) {
+  if (existsSync(sharedLockPath) || hasAnySharedPluginsEntry || standaloneLinksShared || legacySkillEntries.length > 0) {
     if (!existsSync(sharedVendorDir)) {
       return {
         harness: 'antigravity',
@@ -548,11 +554,13 @@ function syncAntigravity({ homeRoot, target, mode, env, runCommand, sharedUpdate
     const snapshotOk = Boolean(manifestInfo)
       && snapshotVersion === target.version
       && (!target.digest || snapshotDigest === target.digest)
-    const wired = hasSharedPluginsEntry || standaloneLinksShared
-    const needsPluginsJson = !wired
+    const wired = hasAbsoluteSharedPluginsEntry || standaloneLinksShared
+    const needsPluginsJsonAdd = !wired && !hasNonAbsoluteSharedPluginsEntry
+    const needsPluginsJsonRewrite = hasNonAbsoluteSharedPluginsEntry
+    const needsPluginsJsonUpdate = needsPluginsJsonAdd || needsPluginsJsonRewrite
     const needsSkillsCleanup = legacySkillEntries.length > 0
 
-    if (snapshotOk && wired && !needsSkillsCleanup) {
+    if (snapshotOk && wired && !needsPluginsJsonRewrite && !needsSkillsCleanup) {
       return {
         harness: 'antigravity',
         detected: true,
@@ -571,7 +579,8 @@ function syncAntigravity({ homeRoot, target, mode, env, runCommand, sharedUpdate
     if (!manifestInfo) issues.push('shared snapshot lacks .antigravity-plugin/plugin.json')
     else if (snapshotVersion !== target.version) issues.push(`shared snapshot at ${snapshotVersion}, expected ${target.version}`)
     else if (target.digest && snapshotDigest !== target.digest) issues.push('shared snapshot digest differs from target release')
-    if (needsPluginsJson) issues.push('~/.gemini/config/plugins.json missing ~/.agents/plugins entry')
+    if (needsPluginsJsonAdd) issues.push(`~/.gemini/config/plugins.json missing ${sharedPluginsDir} entry`)
+    else if (needsPluginsJsonRewrite) issues.push(`~/.gemini/config/plugins.json uses non-absolute ~/.agents/plugins entry (Antigravity requires an absolute path: ${sharedPluginsDir})`)
     if (needsSkillsCleanup) issues.push('~/.gemini/config/skills.json still has legacy repo-checkout entry')
 
     if (mode === 'check') {
@@ -589,7 +598,8 @@ function syncAntigravity({ homeRoot, target, mode, env, runCommand, sharedUpdate
     if (mode === 'preflight') {
       const actions = []
       if (!snapshotOk) actions.push(`share updated ~/.agents/plugins/${target.pluginId} (${target.version})`)
-      if (needsPluginsJson) actions.push(`register ${SHARED_PLUGINS_ENTRY} in ~/.gemini/config/plugins.json`)
+      if (needsPluginsJsonAdd) actions.push(`register ${sharedPluginsDir} in ~/.gemini/config/plugins.json`)
+      else if (needsPluginsJsonRewrite) actions.push(`replace non-absolute ~/.agents/plugins entry with ${sharedPluginsDir} in ~/.gemini/config/plugins.json`)
       if (needsSkillsCleanup) actions.push('remove legacy repo-checkout entry from ~/.gemini/config/skills.json')
       return {
         harness: 'antigravity',
@@ -607,10 +617,25 @@ function syncAntigravity({ homeRoot, target, mode, env, runCommand, sharedUpdate
       `Shared snapshot at ${sharedVendorDir} is not at ${target.version} with a valid .antigravity-plugin/plugin.json`)
 
     let configChanged = false
-    if (needsPluginsJson) {
+    if (needsPluginsJsonUpdate) {
+      let replaced = hasAbsoluteSharedPluginsEntry
+      const nextEntries = []
+      for (const entry of pluginEntries) {
+        if (isNonAbsoluteSharedPluginsEntry(entry)) {
+          if (!replaced && !standaloneLinksShared) {
+            nextEntries.push({ ...entry, path: sharedPluginsDir })
+            replaced = true
+          }
+        } else {
+          nextEntries.push(entry)
+        }
+      }
+      if (needsPluginsJsonAdd) {
+        nextEntries.push({ path: sharedPluginsDir })
+      }
       const nextPluginsConfig = {
         ...(pluginsConfig ?? {}),
-        entries: [...pluginEntries, { path: SHARED_PLUGINS_ENTRY }],
+        entries: nextEntries,
       }
       atomicWriteJson(pluginsJsonPath, nextPluginsConfig)
       configChanged = true
@@ -626,7 +651,8 @@ function syncAntigravity({ homeRoot, target, mode, env, runCommand, sharedUpdate
 
     const actions = []
     if (configChanged) {
-      if (needsPluginsJson) actions.push(`registered ${SHARED_PLUGINS_ENTRY} in plugins.json`)
+      if (needsPluginsJsonAdd) actions.push(`registered ${sharedPluginsDir} in plugins.json`)
+      else if (needsPluginsJsonRewrite) actions.push(`rewrote plugins.json entry to ${sharedPluginsDir}`)
       if (needsSkillsCleanup) actions.push('removed legacy skills.json entry')
     }
     return {
@@ -634,7 +660,7 @@ function syncAntigravity({ homeRoot, target, mode, env, runCommand, sharedUpdate
       detected: true,
       status: 'updated',
       inSync: true,
-      applied: configChanged,
+      applied: configChanged || sharedUpdated,
       version: snapshotVersion,
       digest: snapshotDigest,
       message: actions.length > 0

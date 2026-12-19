@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
@@ -280,7 +281,7 @@ test('releaseCatalog bumps manifests/README/inventory, tags, pushes, and syncs a
   assert.equal(result.syncReport.inSync, true)
   assert.equal(verifyGlobalInstallation(home).lock.releaseTag, nextTag)
   assert.deepEqual(readJson(resolve(home, '.gemini', 'config', 'plugins.json')).entries, [
-    { path: '~/.agents/plugins' },
+    { path: resolve(realpathSync(home), '.agents', 'plugins') },
   ])
   assert.deepEqual(readJson(resolve(home, '.gemini', 'config', 'skills.json')).entries, [])
   assert.equal(

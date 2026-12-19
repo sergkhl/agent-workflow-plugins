@@ -125,13 +125,15 @@ Start a new Claude Code session afterwards to load the skills.
 - Leave `CLAUDE_CONFIG_DIR` unset or pointing at `~/.claude`; Claude Code reads personal skills
   from that directory.
 - `--global` cannot be combined with `--catalog-root`. Codex users install the marketplace plugin.
-- **Antigravity users** can share the exact same pinned global snapshot by registering
-  `~/.agents/plugins` in `~/.gemini/config/plugins.json`:
+- **Antigravity users** can share the exact same pinned global snapshot by registering the
+  **absolute** path to `~/.agents/plugins` in `~/.gemini/config/plugins.json` (Antigravity's
+  `plugins.json` loader rejects `~/` as non-absolute; `npm run sync-harnesses -- --apply` writes
+  the resolved path automatically):
 
 ```json
 {
   "entries": [
-    { "path": "~/.agents/plugins" }
+    { "path": "/absolute/path/to/your-home/.agents/plugins" }
   ]
 }
 ```

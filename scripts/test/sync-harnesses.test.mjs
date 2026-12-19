@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
@@ -232,11 +233,12 @@ test('syncHarnesses updates Claude global, migrates Antigravity to shared ~/.age
     ['codex', 'plugin', 'add', `${PLUGIN_ID}@${MARKETPLACE_ID}`],
   ])
 
-  // Antigravity plugins.json preserved existing entries and added ~/.agents/plugins.
+  // Antigravity plugins.json preserved existing entries and added the absolute ~/.agents/plugins path.
+  const expectedSharedPluginsDir = resolve(realpathSync(home), '.agents', 'plugins')
   const pluginsJson = readJson(resolve(home, '.gemini', 'config', 'plugins.json'))
   assert.deepEqual(pluginsJson.entries, [
     { path: '/tmp/other-plugins' },
-    { path: '~/.agents/plugins' },
+    { path: expectedSharedPluginsDir },
   ])
   // Antigravity skills.json dropped only the legacy checkout entry and preserved ~/custom-skills.
   const skillsJson = readJson(resolve(home, '.gemini', 'config', 'skills.json'))
@@ -307,6 +309,67 @@ test('syncHarnesses flags duplicate Antigravity standalone + plugins.json config
   }, { catalogRoot: baseCatalog, homeRoot: home, env: {} })
   assert.equal(report.inSync, false)
   assert.equal(report.results.find((r) => r.harness === 'antigravity').status, 'conflict')
+})
+
+test('syncHarnesses flags and rewrites a non-absolute ~/.agents/plugins entry in Antigravity plugins.json', () => {
+  const home = makeHome('agy-tilde-migration')
+  mkdirSync(resolve(home, '.claude', 'skills'), { recursive: true })
+  installRepository({
+    global: true,
+    pluginId: PLUGIN_ID,
+    releaseTag: BASE_RELEASE_TAG,
+    source: baseCatalog,
+    operation: 'install',
+    apply: true,
+  }, { homeRoot: home, env: {} })
+
+  mkdirSync(resolve(home, '.gemini', 'config'), { recursive: true })
+  writeJson(resolve(home, '.gemini', 'config', 'plugins.json'), {
+    entries: [
+      { path: '/tmp/other-plugins' },
+      { path: '~/.agents/plugins', exclude: ['unused'] },
+    ],
+  })
+
+  const expectedSharedPluginsDir = resolve(realpathSync(home), '.agents', 'plugins')
+
+  const checkBefore = syncHarnesses({
+    releaseTag: BASE_RELEASE_TAG,
+    source: baseCatalog,
+    check: true,
+  }, { catalogRoot: baseCatalog, homeRoot: home, env: {} })
+  assert.equal(checkBefore.inSync, false)
+  const agyBefore = checkBefore.results.find((r) => r.harness === 'antigravity')
+  assert.equal(agyBefore.status, 'out-of-date')
+  assert.match(agyBefore.message, /non-absolute/)
+
+  const preflight = syncHarnesses({
+    releaseTag: BASE_RELEASE_TAG,
+    source: baseCatalog,
+  }, { catalogRoot: baseCatalog, homeRoot: home, env: {} })
+  assert.equal(preflight.inSync, false)
+  assert.equal(preflight.results.find((r) => r.harness === 'antigravity').status, 'would-update')
+  // Preflight must not mutate plugins.json.
+  assert.equal(readJson(resolve(home, '.gemini', 'config', 'plugins.json')).entries[1].path, '~/.agents/plugins')
+
+  const applied = syncHarnesses({
+    releaseTag: BASE_RELEASE_TAG,
+    source: baseCatalog,
+    apply: true,
+  }, { catalogRoot: baseCatalog, homeRoot: home, env: {} })
+  assert.equal(applied.inSync, true)
+  assert.equal(applied.results.find((r) => r.harness === 'antigravity').status, 'updated')
+  assert.deepEqual(readJson(resolve(home, '.gemini', 'config', 'plugins.json')).entries, [
+    { path: '/tmp/other-plugins' },
+    { path: expectedSharedPluginsDir, exclude: ['unused'] },
+  ])
+
+  const checkAfter = syncHarnesses({
+    releaseTag: BASE_RELEASE_TAG,
+    source: baseCatalog,
+    check: true,
+  }, { catalogRoot: baseCatalog, homeRoot: home, env: {} })
+  assert.equal(checkAfter.inSync, true)
 })
 
 test('syncHarnesses updates Claude marketplace installs when present', () => {
